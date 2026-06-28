@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BadÉté">
+<meta name="theme-color" content="#09090f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Bad Été 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & TOKENS ─────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#09090f;
+  --surface:#111119;
+  --card:#18181f;
+  --border:#26263a;
+  --green:#00e676;
+  --green2:#69ff47;
+  --gdim:#00e67618;
+  --orange:#ff6d00;
+  --odim:#ff6d0018;
+  --purple:#b388ff;
+  --pdim:#b388ff18;
+  --red:#ff1744;
+  --yellow:#ffd600;
+  --text:#eeeef5;
+  --muted:#5a5a78;
+  --radius:14px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif}
+
+/* ── LAYOUT ─────────────────────────────────────── */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;opacity:0;pointer-events:none;transform:translateX(30px);transition:opacity .25s ease,transform .25s ease}
+.screen.active{opacity:1;pointer-events:all;transform:translateX(0)}
+
+/* ── BOTTOM NAV ─────────────────────────────────── */
+nav{
+  display:flex;background:var(--surface);
+  border-top:1px solid var(--border);
+  padding-bottom:var(--safe-bottom);
+  flex-shrink:0;
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:10px 4px 8px;cursor:pointer;background:none;border:none;
+  color:var(--muted);font-family:'Inter',sans-serif;font-size:10px;font-weight:600;
+  letter-spacing:.5px;text-transform:uppercase;transition:color .2s;
+}
+.nav-btn .icon{font-size:22px;transition:transform .2s}
+.nav-btn.active{color:var(--green)}
+.nav-btn.active .icon{transform:scale(1.15)}
+
+/* ── SCREEN PADDING ─────────────────────────────── */
+.page{padding:0 0 20px}
+
+/* ── HERO ───────────────────────────────────────── */
+.hero{
+  background:linear-gradient(160deg,#060612 0%,#0b1a0b 60%,#060612 100%);
+  padding:52px 20px 28px;text-align:center;position:relative;overflow:hidden
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 30%,#00e67612 0%,transparent 70%);
+  pointer-events:none
+}
+.hero-pill{
+  display:inline-block;background:var(--gdim);border:1px solid #00e67640;
+  color:var(--green);font-size:10px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;padding:5px 14px;border-radius:40px;margin-bottom:16px
+}
+.hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,18vw,96px);line-height:.88;color:#fff;letter-spacing:2px}
+.hero-name em{color:var(--green);font-style:normal}
+.hero-tagline{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.5}
+.level-strip{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin-top:20px;background:var(--card);border:1px solid var(--border);
+  border-radius:40px;padding:10px 24px;width:fit-content;margin-inline:auto
+}
+.level-strip .lv{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px}
+.level-strip .from{color:var(--muted)}
+.level-strip .to{color:var(--green)}
+.level-strip .arr{color:var(--green);font-size:20px}
+
+/* ── COUNTDOWN ──────────────────────────────────── */
+.countdown-wrap{padding:20px 16px 0}
+.countdown-card{
+  background:linear-gradient(135deg,var(--card),#1a0a1a);
+  border:1px solid var(--border);border-radius:var(--radius);padding:18px;
+  display:flex;align-items:center;gap:16px
+}
+.countdown-num{
+  font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:1;
+  color:var(--green);letter-spacing:1px;flex-shrink:0
+}
+.countdown-txt h4{font-size:13px;font-weight:700;margin-bottom:4px}
+.countdown-txt p{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ── PROGRESS RING ──────────────────────────────── */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px 0}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--green);line-height:1}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+
+/* ── NEXT SESSION ───────────────────────────────── */
+.section-wrap{padding:16px 16px 0}
+.section-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.next-card{
+  background:linear-gradient(135deg,#0a1a0a,var(--card));
+  border:1px solid var(--green);border-radius:var(--radius);padding:16px;
+  display:flex;align-items:center;gap:14px
+}
+.next-dot{width:12px;height:12px;border-radius:50%;background:var(--green);flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #00e67650}50%{box-shadow:0 0 0 8px transparent}}
+.next-card h4{font-size:15px;font-weight:700;margin-bottom:2px}
+.next-card p{font-size:12px;color:var(--muted)}
+
+/* ── WEEK LIST ──────────────────────────────────── */
+.week-list{padding:16px}
+.week-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);margin-bottom:12px;overflow:hidden
+}
+.week-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;cursor:pointer;user-select:none
+}
+.week-head-left h3{font-size:15px;font-weight:700;margin-bottom:2px}
+.week-head-left p{font-size:11px;color:var(--muted)}
+.badge{
+  font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+  padding:4px 10px;border-radius:20px;flex-shrink:0
+}
+.b-green{background:var(--gdim);color:var(--green);border:1px solid #00e67640}
+.b-orange{background:var(--odim);color:var(--orange);border:1px solid #ff6d0040}
+.b-red{background:#ff174418;color:var(--red);border:1px solid #ff174440}
+.b-yellow{background:#ffd60018;color:var(--yellow);border:1px solid #ffd60040}
+.week-body{display:none;border-top:1px solid var(--border)}
+.week-body.open{display:block}
+.day-item{padding:12px 16px;border-bottom:1px solid var(--border)}
+.day-item:last-child{border-bottom:none}
+.day-tag{
+  display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;padding:2px 8px;border-radius:10px;margin-bottom:6px
+}
+.dt-entr{background:var(--gdim);color:var(--green)}
+.dt-solo{background:var(--odim);color:var(--orange)}
+.dt-muscu{background:var(--pdim);color:var(--purple)}
+.dt-rest{background:#ffffff08;color:var(--muted)}
+.day-name{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.day-content{font-size:13px;line-height:1.7;color:var(--text)}
+.day-content ul{padding-left:16px;margin-top:4px}
+.day-content li{margin-bottom:2px}
+.chevron{color:var(--muted);font-size:16px;transition:transform .2s;flex-shrink:0;margin-left:8px}
+.week-head.open .chevron{transform:rotate(180deg)}
+
+/* ── TECH SCREEN ───────────────────────────────── */
+.focus-list{padding:16px}
+.focus-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;margin-bottom:12px
+}
+.focus-card h3{
+  font-size:13px;font-weight:700;color:var(--green);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px
+}
+.focus-card p{font-size:13px;line-height:1.7;color:var(--text)}
+.focus-card ul{padding-left:16px;margin-top:8px}
+.focus-card li{font-size:13px;line-height:1.8;color:var(--text)}
+.tip{
+  border-left:3px solid var(--green);background:var(--gdim);
+  border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:12px
+}
+.tip.orange{border-color:var(--orange);background:var(--odim)}
+.tip strong{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--green);margin-bottom:4px}
+.tip.orange strong{color:var(--orange)}
+.tip p{font-size:13px;line-height:1.6;color:var(--text)}
+
+/* ── PHYSIQUE SCREEN ────────────────────────────── */
+.prog-section{padding:16px}
+.prog-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;margin-bottom:12px
+}
+.prog-card h3{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.exercise-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.exercise-row:last-child{border-bottom:none}
+.ex-name{font-size:13px;color:var(--text)}
+.ex-sets{font-size:12px;font-weight:700;color:var(--green)}
+
+/* ── MENTAL SCREEN ──────────────────────────────── */
+.mental-list{padding:16px}
+
+/* ── INSTALL BANNER ─────────────────────────────── */
+#install-banner{
+  display:none;position:fixed;bottom:80px;left:16px;right:16px;z-index:100;
+  background:linear-gradient(135deg,#0a1a0a,#0d1a0d);
+  border:1px solid var(--green);border-radius:var(--radius);
+  padding:14px 16px;box-shadow:0 8px 32px #000a
+}
+#install-banner p{font-size:13px;line-height:1.5;margin-bottom:10px;color:var(--text)}
+#install-banner .install-btns{display:flex;gap:8px}
+.btn-install{
+  flex:1;padding:10px;border-radius:10px;border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:700
+}
+.btn-yes{background:var(--green);color:#000}
+.btn-no{background:var(--border);color:var(--muted)}
+
+/* ── IOS INSTALL HINT ───────────────────────────── */
+#ios-hint{
+  display:none;position:fixed;bottom:80px;left:16px;right:16px;z-index:100;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 16px;text-align:center
+}
+#ios-hint p{font-size:13px;line-height:1.6;color:var(--text)}
+#ios-hint span{color:var(--green);font-weight:700}
+#ios-hint .close-hint{margin-top:10px;background:var(--border);border:none;color:var(--muted);padding:8px 20px;border-radius:8px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif}
+
+/* ── STAGE BANNER ───────────────────────────────── */
+.stage-card{
+  margin:0 16px 12px;
+  background:linear-gradient(135deg,#1a0800,#080a00);
+  border:1px solid var(--orange);border-radius:var(--radius);
+  padding:18px;text-align:center
+}
+.stage-card .s-icon{font-size:32px;margin-bottom:8px}
+.stage-card h3{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--orange);letter-spacing:1px}
+.stage-card p{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+
+/* ── VACANCES CARD ──────────────────────────────── */
+.vac-card{
+  margin:0 16px 12px;
+  background:#0a0010;border:1px solid var(--red);
+  border-radius:var(--radius);padding:16px;text-align:center
+}
+.vac-card h3{font-size:16px;font-weight:700;color:var(--red);margin-bottom:6px}
+.vac-card p{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* scrollbar hidden */
+::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════ SCREEN : ACCUEIL ══════════ -->
+<div class="screen active" id="s-home">
+<div class="page">
+  <div class="hero">
+    <div class="hero-pill">🏸 Été 2025 · Sternes Bad Jeunes</div>
+    <div class="hero-name">D9<em>→</em><br>D7<em>/</em>R6</div>
+    <div class="hero-tagline">17 ans · 8 semaines · effet <strong style="color:#fff">Waouh</strong></div>
+    <div class="level-strip">
+      <span class="lv from">D9</span>
+      <span class="arr">⟶</span>
+      <span class="lv to">D7/R6</span>
+    </div>
+  </div>
+
+  <div class="countdown-wrap">
+    <div class="countdown-card">
+      <div class="countdown-num" id="days-left">–</div>
+      <div class="countdown-txt">
+        <h4>jours avant le stage</h4>
+        <p>Stage pré-rentrée<br>24–26 août 2025 · 9h/17h</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">6</div>
+      <div class="stat-label">sessions club</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">3</div>
+      <div class="stat-label">jours stage</div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-label">Prochaine session club</div>
+    <div class="next-card" id="next-session">
+      <div class="next-dot"></div>
+      <div>
+        <h4 id="next-date">—</h4>
+        <p id="next-time">—</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-wrap">
+    <div class="section-label">Objectif final</div>
+    <div class="tip" style="margin:0">
+      <strong>🏆 Stage 24-26 août</strong>
+      <p>Tu arrives préparé. Eux arrivent rouillés. C'est là que l'effet Waouh se produit.</p>
+    </div>
+  </div>
+
+  <div style="padding:16px 16px 0">
+    <button id="show-install" onclick="showInstallHint()" style="width:100%;padding:14px;background:var(--green);color:#000;border:none;border-radius:var(--radius);font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.5px">
+      📲 Installer sur mon écran d'accueil
+    </button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ SCREEN : PLANNING ══════════ -->
+<div class="screen" id="s-plan">
+<div class="page">
+  <div style="padding:52px 16px 8px">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px">Planning</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:2px">Tape une semaine pour l'ouvrir</div>
+  </div>
+
+  <div class="week-list">
+
+    <!-- S1 -->
+    <div class="week-item">
+      <div class="week-head" onclick="toggleW(this)">
+        <div class="week-head-left">
+          <h3>Sem. 1 — 30 juin au 6 juil.</h3>
+          <p>Mise en route · Fondamentaux</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="badge b-green">Active</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="week-body">
+        <div class="day-item">
+          <div class="day-name">Lundi</div>
+          <span class="day-tag dt-muscu">💪 Muscu bas</span>
+          <div class="day-content"><ul><li>Squats haltères 3×15</li><li>Fentes avant 3×12/jambe</li><li>Mollets 3×20</li><li>Gainage 3×40s</li></ul></div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Mardi</div>
+          <span class="day-tag dt-solo">🏠 Solo hangar</span>
+          <div class="day-content"><ul><li>Shadow footwork 10min (6 points)</li><li>Travail du service court 30min</li><li>Visualisation dégagements</li></ul></div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Mercredi</div>
+          <span class="day-tag dt-rest">😴 Repos actif</span>
+          <div class="day-content">Marche, étirements, récup</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Jeudi</div>
+          <span class="day-tag dt-solo">🏠 Solo hangar</span>
+          <div class="day-content"><ul><li>Cardio : 6×1min effort / 1min repos</li><li>Shadow appuis filet</li></ul></div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Vendredi</div>
+          <span class="day-tag dt-muscu">💪 Muscu haut</span>
+          <div class="day-content"><ul><li>Pompes 4×12</li><li>Rowing haltères 3×12</li><li>Biceps/triceps 3×15</li><li>Gainage latéral 3×30s</li></ul></div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Week-end</div>
+          <span class="day-tag dt-rest">😴 Repos</span>
+          <div class="day-content">Récupération mentale et physique</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="week-item">
+      <div class="week-head" onclick="toggleW(this)">
+        <div class="week-head-left">
+          <h3>Sem. 2 — 7 au 13 juil.</h3>
+          <p>🏸 Mardi 7 juillet au club</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="badge b-green">Active</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="week-body">
+        <div class="day-item">
+          <div class="day-name">Lundi</div>
+          <span class="day-tag dt-solo">🏠 Solo hangar</span>
+          <div class="day-content"><ul><li>Shadow 15min — focus déplacement arrière</li><li>Service long (si toit ok)</li></ul></div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Mardi 7 juillet</div>
+          <span class="day-tag dt-entr">🏸 Club 16h30–18h30</span>
+          <div class="day-content"><strong>Focus du jour :</strong> placement des appuis<br>Observe les meilleurs pendant les échanges</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Mercredi</div>
+          <span class="day-tag dt-muscu">💪 Muscu bas</span>
+          <div class="day-content">Squats, fentes latérales, gainage</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Jeudi</div>
+          <span class="day-tag dt-solo">🏠 Cardio</span>
+          <div class="day-content">Fractionné 20min + shadow amorties</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Vendredi–Sam</div>
+          <span class="day-tag dt-muscu">💪 Muscu haut + repos</span>
+          <div class="day-content">Pompes, rowing, biceps</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="week-item">
+      <div class="week-head" onclick="toggleW(this)">
+        <div class="week-head-left">
+          <h3>Sem. 3 — 14 au 20 juil.</h3>
+          <p>🏸 Mardi 21 + Montée en intensité</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="badge b-green">Active</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="week-body">
+        <div class="day-item">
+          <div class="day-name">Lun–Mer</div>
+          <span class="day-tag dt-solo">🏠 Solo intensif</span>
+          <div class="day-content">Shadow + muscu haut/bas alternés — 45min/séance</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Mardi 21 juillet</div>
+          <span class="day-tag dt-entr">🏸 Club 16h30–18h30</span>
+          <div class="day-content"><strong>Focus :</strong> jeu au filet + vitesse de réaction</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Jeudi</div>
+          <span class="day-tag dt-solo">🏠 Solo hangar</span>
+          <div class="day-content">Focus smash + contre-amortie (si toit ok)</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Vendredi</div>
+          <span class="day-tag dt-rest">😴 Repos</span>
+          <div class="day-content">Départ vacances le lendemain — récup totale</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VACANCES 1 -->
+    <div class="vac-card">
+      <h3>🏕️ Vacances — 24 au 26 juillet</h3>
+      <p>Repos total mérité. C'est pendant le repos que le corps assimile le travail.</p>
+    </div>
+
+    <!-- S4 -->
+    <div class="week-item">
+      <div class="week-head" onclick="toggleW(this)">
+        <div class="week-head-left">
+          <h3>Sem. 4 — 28 juil. au 1er août</h3>
+          <p>🏸 Mardi 28 + Vendredi 31</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="badge b-orange">Peak</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="week-body">
+        <div class="day-item">
+          <div class="day-name">Lundi 28 juillet</div>
+          <span class="day-tag dt-entr">🏸 Club 16h30–18h30</span>
+          <div class="day-content"><strong>Focus :</strong> stratégie de jeu en simple — construire les points</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Mer–Jeu</div>
+          <span class="day-tag dt-muscu">💪 Muscu</span>
+          <div class="day-content">Séances haut + bas + cardio fractionné</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Vendredi 31 juillet</div>
+          <span class="day-tag dt-entr">🏸 Club 16h–18h</span>
+          <div class="day-content"><strong>Focus :</strong> relances défensives + contre-attaque</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Week-end</div>
+          <span class="day-tag dt-rest">😴 Repos</span>
+          <div class="day-content">Départ camping dimanche — recharge les batteries</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VACANCES 2 -->
+    <div class="vac-card">
+      <h3>🏕️ Camping — 2 au 9 août</h3>
+      <p>Entraînement mental uniquement : regarde des matchs de badminton en vidéo. Viktor Axelsen, Lee Zii Jia. Observe leurs pieds.</p>
+    </div>
+
+    <!-- S5 -->
+    <div class="week-item">
+      <div class="week-head" onclick="toggleW(this)">
+        <div class="week-head-left">
+          <h3>Sem. 5 — 4 au 13 août</h3>
+          <p>🏸 Vendredi 7 + Vendredi 14</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="badge b-orange">Intensif</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="week-body">
+        <div class="day-item">
+          <div class="day-name">Lun–Mar (reprise)</div>
+          <span class="day-tag dt-solo">🏠 Reprise progressive</span>
+          <div class="day-content">Shadow léger + étirements — le corps sort du camping</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Mer–Jeu</div>
+          <span class="day-tag dt-muscu">💪 Muscu + cardio</span>
+          <div class="day-content">Reprend les séances complètes, fractionné</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Vendredi 7 août</div>
+          <span class="day-tag dt-entr">🏸 Club 16h–18h</span>
+          <div class="day-content"><strong>Focus :</strong> manipulation volant + jeu long</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Lun 10 – Jeu 13</div>
+          <span class="day-tag dt-solo">🏠 Solo intensif</span>
+          <div class="day-content">1h/jour : shadow, footwork, visualisation — dernière ligne droite</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Vendredi 14 août</div>
+          <span class="day-tag dt-entr">🏸 Club 16h–18h</span>
+          <div class="day-content"><strong>Focus :</strong> enchaînements amortie → smash</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S6 -->
+    <div class="week-item">
+      <div class="week-head" onclick="toggleW(this)">
+        <div class="week-head-left">
+          <h3>Sem. 6 — 18 au 23 août</h3>
+          <p>🏸 Mardi 18 — avant le stage</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="badge b-orange">Final</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="week-body">
+        <div class="day-item">
+          <div class="day-name">Lundi 17</div>
+          <span class="day-tag dt-muscu">💪 Muscu légère</span>
+          <div class="day-content">Économise l'énergie pour demain — pas de fatigue</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Mardi 18 août</div>
+          <span class="day-tag dt-entr">🏸 Club 16h30–18h30</span>
+          <div class="day-content"><strong>⭐ SÉANCE CLÉ</strong> — Joue à fond, pas de rétention. C'est ici que tu montres ta progression avant le stage.</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Mer–Ven</div>
+          <span class="day-tag dt-solo">🏠 Consolidation</span>
+          <div class="day-content">Travaille les points faibles identifiés au club</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Lundi 22</div>
+          <span class="day-tag dt-rest">😴 Repos total</span>
+          <div class="day-content">Surtout ne pas s'entraîner — arriver frais</div>
+        </div>
+        <div class="day-item">
+          <div class="day-name">Mardi 23</div>
+          <span class="day-tag dt-solo">🏠 Activation</span>
+          <div class="day-content">Shadow léger 20min + visualisation du stage — c'est tout</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE -->
+    <div class="stage-card">
+      <div class="s-icon">🏆</div>
+      <h3>Stage pré-rentrée</h3>
+      <p><strong style="color:#fff">24 · 25 · 26 août — 9h/17h</strong><br><br>Tu arrives préparé. Eux arrivent rouillés. L'effet Waouh se produit ici.</p>
+    </div>
+
+  </div><!-- /week-list -->
+</div>
+</div>
+
+<!-- ══════════ SCREEN : TECHNIQUE ══════════ -->
+<div class="screen" id="s-tech">
+<div class="page">
+  <div style="padding:52px 16px 8px">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px">Technique</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:2px">4 axes pour passer D9 → D7</div>
+  </div>
+  <div class="focus-list">
+    <div class="focus-card">
+      <h3>① Footwork / Placement</h3>
+      <p>La base de tout. À D9, les erreurs viennent souvent d'un mauvais placement, pas d'une mauvaise frappe.</p>
+      <ul>
+        <li>Shadow 6 points × 10 reps chaque jour</li>
+        <li>Retour au centre systématique après chaque frappe</li>
+        <li>Départ explosif — penser "split step" avant chaque balle</li>
+        <li>Fentes latérales pour renforcer les déplacements côté</li>
+      </ul>
+    </div>
+    <div class="focus-card">
+      <h3>② Service court précis</h3>
+      <p>Le service est gratuit. C'est ton premier avantage ou premier handicap.</p>
+      <ul>
+        <li>30 services par séance au hangar</li>
+        <li>Vise la ligne de service : ni trop long, ni trop haut</li>
+        <li>Varier service court / service long pour déstabiliser</li>
+        <li>Geste fluide, relâché — pas de tension dans le poignet</li>
+      </ul>
+    </div>
+    <div class="focus-card">
+      <h3>③ Dégagement haut + Smash</h3>
+      <p>Un clear bien haut donne du temps. Un smash bien construit termine les points.</p>
+      <ul>
+        <li>Frappe le volant au point le plus haut possible</li>
+        <li>Rotation épaule + poignet — pas que le bras</li>
+        <li>Pas de smash si pas en position = erreur gratuite</li>
+        <li>Qualité prime sur puissance à ce niveau</li>
+      </ul>
+    </div>
+    <div class="focus-card">
+      <h3>④ Amortie au filet</h3>
+      <p>Le geste qui distingue vraiment D7 de D9. Oblige l'adversaire à lever le volant.</p>
+      <ul>
+        <li>Amortie tombante : volant qui "roule" sur le filet</li>
+        <li>T'approcher du filet quand tu sens l'occasion</li>
+        <li>Enchaîner amortie → smash sur le retour levé</li>
+        <li>Toucher le volant le plus tôt possible</li>
+      </ul>
+    </div>
+    <div class="tip">
+      <strong>💡 Exercice solo sans filet</strong>
+      <p>Fais du shadow en imaginant chaque coup. Visualise : tu te vois frapper, l'adversaire répond, tu te repositionnes. Le cerveau apprend aussi comme ça.</p>
+    </div>
+    <div class="tip orange">
+      <strong>📹 Regarder les pros en camping</strong>
+      <p>Viktor Axelsen, Lee Zii Jia, An Se-young. Observe leurs <strong style="color:#fff">pieds</strong> en priorité, pas les frappes. YouTube "badminton footwork slow motion".</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ SCREEN : PHYSIQUE ══════════ -->
+<div class="screen" id="s-phys">
+<div class="page">
+  <div style="padding:52px 16px 8px">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px">Physique</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:2px">Avec tes haltères 5kg + hangar</div>
+  </div>
+  <div class="prog-section">
+
+    <div class="prog-card">
+      <h3>💪 Haut du corps <span style="font-size:11px;color:var(--muted);font-weight:400">×2/semaine</span></h3>
+      <div class="exercise-row"><span class="ex-name">Pompes larges</span><span class="ex-sets">4×12</span></div>
+      <div class="exercise-row"><span class="ex-name">Pompes diamant (triceps)</span><span class="ex-sets">3×10</span></div>
+      <div class="exercise-row"><span class="ex-name">Rowing haltères</span><span class="ex-sets">3×12/bras</span></div>
+      <div class="exercise-row"><span class="ex-name">Curl biceps</span><span class="ex-sets">3×15</span></div>
+      <div class="exercise-row"><span class="ex-name">Élévations latérales</span><span class="ex-sets">3×15</span></div>
+      <div class="exercise-row"><span class="ex-name">Gainage frontal</span><span class="ex-sets">3×45s</span></div>
+    </div>
+
+    <div class="prog-card">
+      <h3>🦵 Bas du corps <span style="font-size:11px;color:var(--muted);font-weight:400">×2/semaine</span></h3>
+      <div class="exercise-row"><span class="ex-name">Squats haltères (5kg×2)</span><span class="ex-sets">4×15</span></div>
+      <div class="exercise-row"><span class="ex-name">Fentes avant</span><span class="ex-sets">3×12/jambe</span></div>
+      <div class="exercise-row"><span class="ex-name">Fentes latérales ⭐</span><span class="ex-sets">3×10/jambe</span></div>
+      <div class="exercise-row"><span class="ex-name">Mollets debout</span><span class="ex-sets">4×20</span></div>
+      <div class="exercise-row"><span class="ex-name">Sauts explosifs</span><span class="ex-sets">3×20</span></div>
+      <div class="exercise-row"><span class="ex-name">Gainage latéral</span><span class="ex-sets">3×30s/côté</span></div>
+    </div>
+
+    <div class="prog-card">
+      <h3>⚡ Cardio fractionné <span style="font-size:11px;color:var(--muted);font-weight:400">×2-3/semaine</span></h3>
+      <div class="exercise-row"><span class="ex-name">Sprints 5m A/R</span><span class="ex-sets">10 reps</span></div>
+      <div class="exercise-row"><span class="ex-name">1min effort / 1min repos</span><span class="ex-sets">×6</span></div>
+      <div class="exercise-row"><span class="ex-name">Burpees complets</span><span class="ex-sets">4×8</span></div>
+      <div class="exercise-row"><span class="ex-name">Sauts alternés (sissors)</span><span class="ex-sets">3×15</span></div>
+    </div>
+
+    <div class="tip">
+      <strong>🔑 Fentes latérales = priorité</strong>
+      <p>60% des déplacements en badminton sont latéraux. C'est l'exo qui va le plus changer ta vitesse sur le terrain.</p>
+    </div>
+    <div class="tip orange">
+      <strong>😴 Sommeil = entraînement</strong>
+      <p>8h minimum. Sans sommeil, la muscu ne sert à rien — c'est là que les muscles se construisent. 17 ans = récup rapide, mais pas infinie.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ IOS INSTALL HINT ══════════ -->
+<div id="ios-hint">
+  <p>Pour installer l'appli :<br><span>1.</span> Appuie sur <span>Partager</span> (icône carré + flèche)<br><span>2.</span> "Sur l'écran d'accueil"<br><span>3.</span> Ajouter ✅</p>
+  <button class="close-hint" onclick="document.getElementById('ios-hint').style.display='none'">Compris !</button>
+</div>
+
+<!-- ══════════ ANDROID INSTALL BANNER ══════════ -->
+<div id="install-banner">
+  <p>📲 <strong>Installer l'appli</strong> sur ton écran d'accueil pour l'avoir comme une vraie appli !</p>
+  <div class="install-btns">
+    <button class="btn-install btn-yes" id="btn-install-yes">Installer 🚀</button>
+    <button class="btn-install btn-no" onclick="document.getElementById('install-banner').style.display='none'">Plus tard</button>
+  </div>
+</div>
+
+<!-- ══════════ BOTTOM NAV ══════════ -->
+<nav>
+  <button class="nav-btn active" onclick="goTo('s-home',this)">
+    <span class="icon">🏠</span>Accueil
+  </button>
+  <button class="nav-btn" onclick="goTo('s-plan',this)">
+    <span class="icon">📅</span>Planning
+  </button>
+  <button class="nav-btn" onclick="goTo('s-tech',this)">
+    <span class="icon">🎯</span>Technique
+  </button>
+  <button class="nav-btn" onclick="goTo('s-phys',this)">
+    <span class="icon">💪</span>Physique
+  </button>
+</nav>
+
+</div><!-- /app -->
+
+<script>
+// ── NAVIGATION ──────────────────────────
+function goTo(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById(id).scrollTo(0, 0);
+}
+
+// ── WEEK TOGGLE ──────────────────────────
+function toggleW(head) {
+  const body = head.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  // close all others
+  document.querySelectorAll('.week-body.open').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.week-head.open').forEach(h => h.classList.remove('open'));
+  if (!isOpen) {
+    body.classList.add('open');
+    head.classList.add('open');
+  }
+}
+
+// ── COUNTDOWN ────────────────────────────
+function updateCountdown() {
+  const stage = new Date('2025-08-24T09:00:00');
+  const now = new Date();
+  const diff = Math.ceil((stage - now) / 86400000);
+  document.getElementById('days-left').textContent = diff > 0 ? diff : '🏆';
+}
+updateCountdown();
+
+// ── NEXT SESSION ─────────────────────────
+const sessions = [
+  { date: new Date('2025-07-07T16:30:00'), label: 'Mardi 7 juillet', time: '16h30 – 18h30 · Club Sternes' },
+  { date: new Date('2025-07-21T16:30:00'), label: 'Mardi 21 juillet', time: '16h30 – 18h30 · Club Sternes' },
+  { date: new Date('2025-07-28T16:30:00'), label: 'Mardi 28 juillet', time: '16h30 – 18h30 · Club Sternes' },
+  { date: new Date('2025-07-31T16:00:00'), label: 'Vendredi 31 juillet', time: '16h00 – 18h00 · Club Sternes' },
+  { date: new Date('2025-08-07T16:00:00'), label: 'Vendredi 7 août', time: '16h00 – 18h00 · Club Sternes' },
+  { date: new Date('2025-08-14T16:00:00'), label: 'Vendredi 14 août', time: '16h00 – 18h00 · Club Sternes' },
+  { date: new Date('2025-08-18T16:30:00'), label: 'Mardi 18 août', time: '16h30 – 18h30 · Club Sternes' },
+  { date: new Date('2025-08-24T09:00:00'), label: 'Stage — Lundi 24 août', time: '09h00 – 17h00 · 3 jours 🏆' },
+];
+const now = new Date();
+const next = sessions.find(s => s.date > now);
+if (next) {
+  document.getElementById('next-date').textContent = next.label;
+  document.getElementById('next-time').textContent = next.time;
+} else {
+  document.getElementById('next-date').textContent = 'Stage terminé !';
+  document.getElementById('next-time').textContent = 'La progression continue 🏆';
+}
+
+// ── PWA INSTALL ─────────────────────────
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'block';
+});
+
+document.getElementById('btn-install-yes').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+function showInstallHint() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isAndroid = /android/i.test(navigator.userAgent);
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+  } else if (isIOS) {
+    document.getElementById('ios-hint').style.display = 'block';
+    setTimeout(() => document.getElementById('ios-hint').style.display = 'none', 8000);
+  } else {
+    alert('Pour installer : dans ton navigateur, cherche "Ajouter à l\'écran d\'accueil" dans le menu (⋮)');
+  }
+}
+
+// ── SERVICE WORKER ───────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
